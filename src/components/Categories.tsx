@@ -164,7 +164,7 @@ export default function Categories() {
       </motion.h2>
       <p className={styles.intro}>
         Technology products for businesses, educational institutions, government
-        organisations, IT professionals and home users.
+        organisations, IT professionals and home users...
       </p>
 
       {/* desktop: rows of 7 */}

@@ -39,7 +39,7 @@ export default function Awards() {
                 </div>
                 <div className={styles.awardContent}>
                   <span className={styles.awardTitle}>Trusted Technology Store</span>
-                  <span className={styles.awardSubtitle}>in West Africa</span>
+                  <span className={styles.awardSubtitle}>in West Africa.</span>
                 </div>
               </motion.div>
 
