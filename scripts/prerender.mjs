@@ -55,13 +55,17 @@ function getOutputPath(route) {
     return path.join(DIST, 'index.html');
   }
 
+  // Routes published with a .html extension (e.g. /product/<slug>.html)
+  // must be written as a file, not as <route>/index.html.
+  if (/\.html?$/i.test(cleanRoute)) {
+    return path.join(DIST, cleanRoute);
+  }
+
   return path.join(DIST, cleanRoute, 'index.html');
 }
 
 async function prerenderRoute(page, route) {
   const url = `${BASE_URL}${route}`;
-
-  console.log(`Rendering: ${route}`);
 
   await page.goto(url, {
     waitUntil: 'domcontentloaded',
@@ -69,15 +73,13 @@ async function prerenderRoute(page, route) {
   });
 
   // Allow React, API data and Helmet metadata to finish rendering.
-  await new Promise(resolve => setTimeout(resolve, 3000));
+  await new Promise(resolve => setTimeout(resolve, 2000));
 
   const html = await page.content();
   const outputPath = getOutputPath(route);
 
   await mkdir(path.dirname(outputPath), { recursive: true });
   await writeFile(outputPath, html, 'utf8');
-
-  console.log(`Saved: ${outputPath}`);
 }
 
 async function main() {
@@ -104,9 +106,6 @@ async function main() {
     args: ['--no-sandbox', '--disable-setuid-sandbox'],
   });
 
-  const page = await browser.newPage();
-  page.setDefaultNavigationTimeout(60000);
-
   const sitemapResponse = await fetch(`${BASE_URL}/sitemap.xml`);
 
   if (!sitemapResponse.ok) {
@@ -118,13 +117,38 @@ async function main() {
 
   console.log(`Found ${routes.length} sitemap routes.`);
 
-  for (const route of routes) {
-    try {
-      await prerenderRoute(page, route);
-    } catch (error) {
-      console.error(`Failed route: ${route}`, error.message);
-    }
-  }
+  const CONCURRENCY = 5;
+
+  const pages = await Promise.all(
+    Array.from({ length: CONCURRENCY }, () => browser.newPage())
+  );
+  pages.forEach(page => page.setDefaultNavigationTimeout(60000));
+
+  // Split routes evenly; each worker owns exactly one page.
+  const chunks = Array.from({ length: CONCURRENCY }, () => []);
+  routes.forEach((route, i) => chunks[i % CONCURRENCY].push(route));
+
+  let completed = 0;
+
+  await Promise.all(
+    chunks.map((chunk, i) =>
+      (async () => {
+        for (const route of chunk) {
+          try {
+            await prerenderRoute(pages[i], route);
+          } catch (error) {
+            console.error(`Failed route: ${route}`, error.message);
+          }
+          completed++;
+          if (completed % 25 === 0 || completed === routes.length) {
+            console.log(`Rendered ${completed}/${routes.length}`);
+          }
+        }
+      })()
+    )
+  );
+
+  await Promise.all(pages.map(page => page.close()));
 
   console.log('Prerendering completed.');
 }
