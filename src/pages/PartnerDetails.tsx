@@ -86,6 +86,12 @@ export default function PartnerDetails() {
           {partnerType && <p className={styles.type}>{partnerType}</p>}
           <h1>{name}</h1>
           {summary && <p>{summary}</p>}
+          <Link
+            to={`/shop?brand=${encodeURIComponent(partner.slug)}`}
+            className={styles.ctaButton}
+          >
+            Shop {name} Products
+          </Link>
         </div>
       </header>
 

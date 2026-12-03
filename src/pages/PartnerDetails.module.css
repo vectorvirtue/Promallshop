@@ -157,6 +157,30 @@
   font-weight: 700;
 }
 
+.ctaButton {
+  display: inline-block;
+  margin-top: 1.75rem;
+  padding: 0.75rem 2rem;
+  background: #F18E1A;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.ctaButton:hover {
+  background: #d97d10;
+  transform: translateY(-1px);
+}
+
+.ctaButton:active {
+  background: #bf6e0d;
+  transform: translateY(0);
+}
+
 @media (max-width: 760px) {
   .content {
     grid-template-columns: minmax(0, 1fr);

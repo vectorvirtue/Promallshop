@@ -308,6 +308,7 @@ export default function Shop({ affiliateBanners }: { affiliateBanners: Affiliate
  const { category: categoryParam, subcategory: _subcategoryParam, term: searchTermParam } = useParams<{ category?: string; subcategory?: string; term?: string }>()
  const [searchParams] = useSearchParams()
  const searchQuery = (searchTermParam || searchParams.get('q') || '').trim().toLowerCase()
+ const brandParam = searchParams.get('brand')?.trim().toLowerCase() || ''
  const [currentPage, setCurrentPage] = useState(1)
  const [openCat, setOpenCat] = useState<string | null>(null)
  const [activeCat, setActiveCat] = useState<string | null>(null)
@@ -379,7 +380,10 @@ const [quoteThreshold, setQuoteThreshold] = useState<number | null>(null)
          setOpenCat(matched.category_name)
          setProducts(matched.products)
        } else {
-         setProducts(cats.flatMap(c => c.products))
+         const allProds = cats.flatMap(c => c.products)
+         // If a brand query param is present, pre-filter to that brand's products
+         const brand = new URLSearchParams(window.location.search).get('brand')?.trim().toLowerCase() || ''
+         setProducts(brand ? allProds.filter(p => p.name.toLowerCase().includes(brand)) : allProds)
        }
      })
      .catch((err) => {
@@ -691,7 +695,7 @@ const [quoteThreshold, setQuoteThreshold] = useState<number | null>(null)
            
           </nav>
        <h2 className={styles.header}>
-        All Products
+        {brandParam ? `${brandParam.charAt(0).toUpperCase() + brandParam.slice(1)} Products` : 'All Products'}
        </h2>
 
        {/* ── mobile-only filter/category bar ── */}
